@@ -72,8 +72,5 @@ The oracle is Kahn generations of the reversed condensation, a different algorit
 - **Verifier is separate from the sequencer** and is unit-tested against tampered plans.
 - Wave durations are uniform and TSA/risk rules are simple and inspectable by design; they are decision support, not forecasts.
 
-## Known limitations
-Interface direction by column order is a heuristic. Risk rules are generic. The model has no durations/effort/cost per asset, so the timeline is schematic. No CSV-only layouts beyond the tested ones (no Excel). Not benchmarked against a real client portfolio.
-
 ## Layout
 `src/separation_planner/` engine, ingestion, planning, reports, MCP, Neo4j · `skills/` · `data/` · `benchmarks/` (+`results/`) · `tests/` (24 tests, `make test`) · `neo4j/` · `outputs/demo/`
