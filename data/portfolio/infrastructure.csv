@@ -1,0 +1,9 @@
+infra_id,name,type,scope,depends_on
+I01,DC Frankfurt VMware Cluster,compute,shared,I05
+I02,Azure Landing Zone,cloud,shared,I05
+I03,Plant OT Network,network,carve,
+I04,HANA Appliance,compute,shared,I05
+I05,WAN / SD-WAN,network,shared,
+I06,Backup & DR Platform,storage,shared,I01
+I07,Citrix VDI Farm,compute,retain,I01
+I08,SWIFT Bank Connectivity,network,retain,

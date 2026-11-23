@@ -1,0 +1,55 @@
+{
+ "n_apps_compared": 27,
+ "apps_missing_in_reference": [],
+ "apps_not_in_scope": [],
+ "expert_constraint_violations": [
+  {
+   "asset": "A21",
+   "depends_on": "A03",
+   "expert_wave": 2,
+   "dependency_expert_wave": 2
+  }
+ ],
+ "engine_constraint_violations": 0,
+ "kendall_tau_b_waves": 0.9002,
+ "spearman_waves": 0.9415,
+ "dependency_pairs": 117,
+ "expert_respects_dependency_pairs": 0.9915,
+ "engine_earlier_than_expert": 0,
+ "engine_app_wave_count": 7,
+ "expert_wave_count": 7,
+ "exact_dense_wave_match": 0.8148,
+ "mean_abs_wave_diff_dense": 0.222,
+ "scc": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0
+ },
+ "tsa_exit_kendall_tau_b": 0.939,
+ "risk_recall@5": 0.4,
+ "risk_recall@10": 0.8,
+ "engine_top10_risk_assets": [
+  "A01",
+  "A25",
+  "A03",
+  "A19",
+  "A26",
+  "A13",
+  "A20",
+  "A04",
+  "A29",
+  "A30"
+ ],
+ "reference_top_risk_assets": [
+  "A01",
+  "A25",
+  "A19",
+  "A26",
+  "A07",
+  "A04",
+  "A08",
+  "A20",
+  "A29",
+  "A13"
+ ]
+}

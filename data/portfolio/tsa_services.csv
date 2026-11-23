@@ -1,0 +1,9 @@
+tsa_id,name,supports,monthly_cost_keur,term_months
+T01,ERP hosting & support,A01;A25;A09;A10;A18,120,18
+T02,"Identity, M365 & document services",A19;A20;A21;A27;A28,60,12
+T03,Payroll processing,A04;A03,45,9
+T04,Integration platform operations,A26,35,12
+T05,Treasury & bank connectivity,A18;A04,25,12
+T06,Group reporting feed,A06;A05,15,6
+T07,Data centre hosting & network,I01;I05;A29;A30;A08;A23,90,12
+T08,Legacy order & billing run,A29;A30,30,6

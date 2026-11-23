@@ -1,0 +1,62 @@
+{
+ "snapshot_created": "2026-11-21T18:59:55",
+ "python": "3.12.3",
+ "nodes": 130,
+ "edges": 173,
+ "uninstalled_requirements_skipped": 8,
+ "scc_nontrivial": [],
+ "waves": 5,
+ "wave_sizes": [
+  70,
+  36,
+  14,
+  9,
+  1
+ ],
+ "constraint_violations": 0,
+ "independent_oracle_layers_agree": true,
+ "sequencing_seconds": 0.0015,
+ "most_depended_on": [
+  [
+   "numpy",
+   17
+  ],
+  [
+   "pillow",
+   11
+  ],
+  [
+   "packaging",
+   8
+  ],
+  [
+   "typing-extensions",
+   8
+  ],
+  [
+   "click",
+   5
+  ],
+  [
+   "charset-normalizer",
+   4
+  ],
+  [
+   "colorama",
+   4
+  ],
+  [
+   "markdown",
+   4
+  ],
+  [
+   "markupsafe",
+   4
+  ],
+  [
+   "pyyaml",
+   4
+  ]
+ ],
+ "longest_chain_len": 5
+}

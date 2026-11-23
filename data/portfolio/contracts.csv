@@ -1,0 +1,15 @@
+contract_id,vendor,covers,assignable,change_of_control,annual_cost_keur,notice_months
+K01,SAP SE,A01;A25,consent,yes,2400,6
+K02,Salesforce,A02;A14,consent,no,650,3
+K03,Workday,A03;A04,consent,yes,900,6
+K04,Microsoft EA,A19;A20,no,yes,1800,12
+K05,ServiceNow,A21,yes,no,300,3
+K06,Siemens Opcenter,A07,consent,no,700,6
+K07,Dassault Systemes,A08,no,yes,520,9
+K08,Manhattan Associates,A09,yes,no,410,6
+K09,SAP Ariba,A17;A18,consent,yes,380,3
+K10,Oracle,A13,no,yes,290,12
+K11,Veeva,A23,yes,no,240,3
+K12,MuleSoft,A26,consent,yes,560,6
+K13,OpenText,A27;A28,yes,no,210,3
+K14,Deutsche Telekom,I05,consent,no,1100,12

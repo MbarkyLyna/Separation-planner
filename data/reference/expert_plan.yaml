@@ -1,0 +1,24 @@
+# Hand-built reference plan for the fictional portfolio.
+# AUTHORSHIP DISCLOSURE: written by the project author (an LLM-assisted engineer), by reasoning over the
+# application dependency list BEFORE running the engine, applying business judgement (defer low-criticality,
+# customer-facing and audit-sensitive systems). It is NOT an independent human expert's plan. Replace it with a
+# real practitioner's plan for a meaningful validation:  python -m separation_planner.cli evaluate --reference <yours>.yaml
+waves:               # application-level waves (infra/datastores are not planned by the expert)
+  1: [A19]
+  2: [A26, A20, A21, A03, A27]
+  3: [A01, A25]
+  4: [A04, A02, A08, A09, A17, A29, A30]
+  5: [A07, A10, A18, A13, A14, A24]
+  6: [A11, A05, A12, A28]
+  7: [A06, A23]
+sccs:
+  - [A01, A25]
+  - [A13, A14]
+  - [A29, A30]
+tsa_exit_tiers:       # earliest exit first; same tier = same time
+  1: [T04]
+  2: [T03, T08]
+  3: [T01, T05]
+  4: [T02]
+  5: [T06, T07]
+top_risk_assets: [A01, A25, A19, A26, A07, A04, A08, A20, A29, A13]

@@ -1,0 +1,110 @@
+[
+ {
+  "graph": "REAL installed-packages",
+  "nodes": 130,
+  "edges": 173,
+  "algorithm": "networkx.strongly_connected_components",
+  "median_ms": 0.11,
+  "n_sccs": 130,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "REAL installed-packages",
+  "nodes": 130,
+  "edges": 173,
+  "algorithm": "networkx.kosaraju",
+  "median_ms": 0.16,
+  "n_sccs": 130,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "REAL installed-packages",
+  "nodes": 130,
+  "edges": 173,
+  "algorithm": "own iterative Tarjan",
+  "median_ms": 0.15,
+  "n_sccs": 130,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "REAL stdlib imports",
+  "nodes": 513,
+  "edges": 2061,
+  "algorithm": "networkx.strongly_connected_components",
+  "median_ms": 0.52,
+  "n_sccs": 289,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "REAL stdlib imports",
+  "nodes": 513,
+  "edges": 2061,
+  "algorithm": "networkx.kosaraju",
+  "median_ms": 0.68,
+  "n_sccs": 289,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "REAL stdlib imports",
+  "nodes": 513,
+  "edges": 2061,
+  "algorithm": "own iterative Tarjan",
+  "median_ms": 0.79,
+  "n_sccs": 289,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "SYNTHETIC 10k",
+  "nodes": 10000,
+  "edges": 30164,
+  "algorithm": "networkx.strongly_connected_components",
+  "median_ms": 11.03,
+  "n_sccs": 7914,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "SYNTHETIC 10k",
+  "nodes": 10000,
+  "edges": 30164,
+  "algorithm": "networkx.kosaraju",
+  "median_ms": 21.28,
+  "n_sccs": 7914,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "SYNTHETIC 10k",
+  "nodes": 10000,
+  "edges": 30164,
+  "algorithm": "own iterative Tarjan",
+  "median_ms": 14.36,
+  "n_sccs": 7914,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "SYNTHETIC 100k",
+  "nodes": 100000,
+  "edges": 301954,
+  "algorithm": "networkx.strongly_connected_components",
+  "median_ms": 338.34,
+  "n_sccs": 78820,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "SYNTHETIC 100k",
+  "nodes": 100000,
+  "edges": 301954,
+  "algorithm": "networkx.kosaraju",
+  "median_ms": 547.64,
+  "n_sccs": 78820,
+  "partitions_identical_across_algorithms": true
+ },
+ {
+  "graph": "SYNTHETIC 100k",
+  "nodes": 100000,
+  "edges": 301954,
+  "algorithm": "own iterative Tarjan",
+  "median_ms": 635.93,
+  "n_sccs": 78820,
+  "partitions_identical_across_algorithms": true
+ }
+]

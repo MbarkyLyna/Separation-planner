@@ -1,0 +1,11 @@
+ds_id,name,owner,hosted_on,users,classification
+D01,ERP Database,A01,I04,A01;A05,financial
+D02,CRM Data,A02,I02,A02;A14,personal
+D03,DWH Store,A05,I02,A05;A06,internal
+D04,MES Historian,A07,I03,A07;A23,internal
+D05,PLM Vault,A08,I01,A08;A23,ip
+D06,HR Master Data,A03,I02,A03;A04;A24,personal
+D07,MDM Hub DB,A25,I01,A25;A13,internal
+D08,Document Repository,A27,I01,A27;A28;A23,confidential
+D09,Order Database,A29,I01,A29;A30;A12,personal
+D10,Customer Master,A25,I01,A02;A11;A12;A29,personal

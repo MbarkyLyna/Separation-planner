@@ -1,0 +1,833 @@
+{
+"created": "2026-11-21T18:59:55",
+"python": "3.12.3",
+"platform": "Linux-6.18.44-fc-v726-x86_64-with-glibc2.39",
+"source": "importlib.metadata over the installed distributions (non-extra Requires-Dist, installed targets only)",
+"nodes": {
+"absl-py": "2.5.1",
+"babel": "2.18.0",
+"backrefs": "8.1",
+"beautifulsoup4": "4.15.0",
+"blinker": "1.7.0",
+"camelot-py": "1.0.9",
+"certifi": "2026.10.18",
+"cffi": "2.1.1",
+"chardet": "7.6.0",
+"charset-normalizer": "3.5.2",
+"click": "8.1.6",
+"cloudpickle": "3.1.2",
+"colorama": "0.4.6",
+"contourpy": "1.4.0",
+"cryptography": "41.0.7",
+"cycler": "0.12.1",
+"defusedxml": "0.7.1",
+"distro": "1.9.0",
+"docopt": "0.6.2",
+"et-xmlfile": "2.0.0",
+"flask": "3.1.3",
+"flatbuffers": "25.12.19",
+"fonttools": "4.67.0",
+"ghp-import": "2.1.0",
+"graphviz": "0.21",
+"greenlet": "3.5.6",
+"grip": "4.6.2",
+"idna": "3.20",
+"imageio": "2.38.1",
+"imageio-ffmpeg": "0.6.0",
+"img2pdf": "0.6.3",
+"itsdangerous": "2.2.0",
+"jinja2": "3.1.6",
+"joblib": "1.6.0",
+"kiwisolver": "1.5.1",
+"lazy-loader": "0.6",
+"lxml": "6.1.3",
+"magika": "0.6.3",
+"markdown": "3.11.2",
+"markdown-it-py": "4.2.0",
+"markdownify": "1.2.3",
+"markitdown": "0.1.7",
+"marko": "2.1.2",
+"markupsafe": "3.0.4",
+"matplotlib": "3.11.2",
+"mdurl": "0.1.2",
+"mediapipe": "0.10.33",
+"mergedeep": "1.3.4",
+"mistune": "3.3.4",
+"mkdocs": "1.6.1",
+"mkdocs-get-deps": "0.2.2",
+"mkdocs-material": "9.7.7",
+"mkdocs-material-extensions": "1.3.1",
+"mpmath": "1.3.0",
+"narwhals": "2.27.1",
+"networkx": "3.7",
+"numpy": "2.5.4",
+"odfpy": "1.4.1",
+"onnxruntime": "1.31.0",
+"opencv-contrib-python": "5.0.0.93",
+"opencv-python": "5.0.0.93",
+"opencv-python-headless": "5.0.0.93",
+"openpyxl": "3.1.5",
+"packaging": "24.0",
+"paginate": "0.5.7",
+"pandas": "3.0.6",
+"path-and-address": "2.0.1",
+"pathspec": "1.1.1",
+"pdf2image": "1.17.0",
+"pdfkit": "1.0.0",
+"pdfminer-six": "20260107",
+"pdfplumber": "0.11.10",
+"pikepdf": "10.16.0",
+"pillow": "13.0.0.post1",
+"platformdirs": "4.2.0",
+"playwright": "1.63.0",
+"protobuf": "7.36.2",
+"psutil": "7.2.2",
+"pycparser": "3.11",
+"pyee": "13.0.1",
+"pygments": "2.21.0",
+"pymdown-extensions": "12.2",
+"pyoo": "1.4",
+"pyparsing": "3.1.1",
+"pypdf": "6.17.0",
+"pypdfium2": "5.14.0",
+"pytesseract": "0.3.13",
+"python-dateutil": "2.9.0.post0",
+"python-docx": "1.2.0",
+"python-dotenv": "1.2.4",
+"python-pptx": "1.0.2",
+"pyyaml": "6.0.3",
+"pyyaml-env-tag": "1.1",
+"reportlab": "5.0.1",
+"requests": "2.34.2",
+"scikit-image": "0.26.0",
+"scikit-learn": "1.9.1",
+"scipy": "1.18.1",
+"seaborn": "0.13.2",
+"six": "1.16.0",
+"sounddevice": "0.5.6",
+"soupsieve": "3.0.3",
+"sympy": "1.14.0",
+"tabula-py": "2.10.0",
+"tabulate": "0.10.0",
+"threadpoolctl": "3.7.0",
+"tifffile": "2026.9.20",
+"typing-extensions": "4.16.0",
+"unoserver": "3.7",
+"urllib3": "2.8.0",
+"wand": "0.7.2",
+"watchdog": "6.0.0",
+"werkzeug": "3.1.9",
+"xlsxwriter": "3.2.9",
+"oauthlib": "3.2.2",
+"httplib2": "0.20.4",
+"argcomplete": "3.1.4",
+"pygobject": "3.48.2",
+"pipx": "1.4.3",
+"lazr-restfulclient": "0.14.6",
+"dbus-python": "1.3.2",
+"setuptools": "68.1.2",
+"userpath": "1.9.1",
+"wheel": "0.42.0",
+"launchpadlib": "1.11.0",
+"pip": "24.0",
+"wadllib": "1.3.6",
+"lazr-uri": "1.0.6",
+"python-apt": "2.7.7+ubuntu5.3",
+"pyjwt": "2.7.0"
+},
+"edges": [
+[
+"beautifulsoup4",
+"soupsieve"
+],
+[
+"beautifulsoup4",
+"typing-extensions"
+],
+[
+"camelot-py",
+"chardet"
+],
+[
+"camelot-py",
+"click"
+],
+[
+"camelot-py",
+"numpy"
+],
+[
+"camelot-py",
+"opencv-python-headless"
+],
+[
+"camelot-py",
+"openpyxl"
+],
+[
+"camelot-py",
+"pandas"
+],
+[
+"camelot-py",
+"pdfminer-six"
+],
+[
+"camelot-py",
+"pillow"
+],
+[
+"camelot-py",
+"pypdf"
+],
+[
+"camelot-py",
+"pypdfium2"
+],
+[
+"camelot-py",
+"tabulate"
+],
+[
+"camelot-py",
+"typing-extensions"
+],
+[
+"cffi",
+"pycparser"
+],
+[
+"click",
+"colorama"
+],
+[
+"contourpy",
+"numpy"
+],
+[
+"flask",
+"blinker"
+],
+[
+"flask",
+"click"
+],
+[
+"flask",
+"itsdangerous"
+],
+[
+"flask",
+"jinja2"
+],
+[
+"flask",
+"markupsafe"
+],
+[
+"flask",
+"werkzeug"
+],
+[
+"ghp-import",
+"python-dateutil"
+],
+[
+"grip",
+"docopt"
+],
+[
+"grip",
+"flask"
+],
+[
+"grip",
+"markdown"
+],
+[
+"grip",
+"path-and-address"
+],
+[
+"grip",
+"pygments"
+],
+[
+"grip",
+"requests"
+],
+[
+"grip",
+"werkzeug"
+],
+[
+"httplib2",
+"pyparsing"
+],
+[
+"imageio",
+"numpy"
+],
+[
+"imageio",
+"pillow"
+],
+[
+"img2pdf",
+"pikepdf"
+],
+[
+"img2pdf",
+"pillow"
+],
+[
+"jinja2",
+"markupsafe"
+],
+[
+"joblib",
+"cloudpickle"
+],
+[
+"launchpadlib",
+"httplib2"
+],
+[
+"launchpadlib",
+"lazr-restfulclient"
+],
+[
+"launchpadlib",
+"lazr-uri"
+],
+[
+"launchpadlib",
+"six"
+],
+[
+"lazr-restfulclient",
+"httplib2"
+],
+[
+"lazy-loader",
+"packaging"
+],
+[
+"magika",
+"click"
+],
+[
+"magika",
+"numpy"
+],
+[
+"magika",
+"onnxruntime"
+],
+[
+"magika",
+"python-dotenv"
+],
+[
+"markdown-it-py",
+"mdurl"
+],
+[
+"markdownify",
+"beautifulsoup4"
+],
+[
+"markdownify",
+"six"
+],
+[
+"markitdown",
+"beautifulsoup4"
+],
+[
+"markitdown",
+"charset-normalizer"
+],
+[
+"markitdown",
+"defusedxml"
+],
+[
+"markitdown",
+"magika"
+],
+[
+"markitdown",
+"markdownify"
+],
+[
+"markitdown",
+"requests"
+],
+[
+"matplotlib",
+"contourpy"
+],
+[
+"matplotlib",
+"cycler"
+],
+[
+"matplotlib",
+"fonttools"
+],
+[
+"matplotlib",
+"kiwisolver"
+],
+[
+"matplotlib",
+"numpy"
+],
+[
+"matplotlib",
+"packaging"
+],
+[
+"matplotlib",
+"pillow"
+],
+[
+"matplotlib",
+"pyparsing"
+],
+[
+"matplotlib",
+"python-dateutil"
+],
+[
+"mediapipe",
+"absl-py"
+],
+[
+"mediapipe",
+"flatbuffers"
+],
+[
+"mediapipe",
+"matplotlib"
+],
+[
+"mediapipe",
+"numpy"
+],
+[
+"mediapipe",
+"opencv-contrib-python"
+],
+[
+"mediapipe",
+"sounddevice"
+],
+[
+"mistune",
+"typing-extensions"
+],
+[
+"mkdocs",
+"click"
+],
+[
+"mkdocs",
+"colorama"
+],
+[
+"mkdocs",
+"ghp-import"
+],
+[
+"mkdocs",
+"jinja2"
+],
+[
+"mkdocs",
+"markdown"
+],
+[
+"mkdocs",
+"markupsafe"
+],
+[
+"mkdocs",
+"mergedeep"
+],
+[
+"mkdocs",
+"mkdocs-get-deps"
+],
+[
+"mkdocs",
+"packaging"
+],
+[
+"mkdocs",
+"pathspec"
+],
+[
+"mkdocs",
+"pyyaml"
+],
+[
+"mkdocs",
+"pyyaml-env-tag"
+],
+[
+"mkdocs",
+"watchdog"
+],
+[
+"mkdocs-get-deps",
+"mergedeep"
+],
+[
+"mkdocs-get-deps",
+"platformdirs"
+],
+[
+"mkdocs-get-deps",
+"pyyaml"
+],
+[
+"mkdocs-material",
+"babel"
+],
+[
+"mkdocs-material",
+"backrefs"
+],
+[
+"mkdocs-material",
+"colorama"
+],
+[
+"mkdocs-material",
+"jinja2"
+],
+[
+"mkdocs-material",
+"markdown"
+],
+[
+"mkdocs-material",
+"mkdocs"
+],
+[
+"mkdocs-material",
+"mkdocs-material-extensions"
+],
+[
+"mkdocs-material",
+"paginate"
+],
+[
+"mkdocs-material",
+"pygments"
+],
+[
+"mkdocs-material",
+"pymdown-extensions"
+],
+[
+"mkdocs-material",
+"requests"
+],
+[
+"odfpy",
+"defusedxml"
+],
+[
+"onnxruntime",
+"flatbuffers"
+],
+[
+"onnxruntime",
+"numpy"
+],
+[
+"onnxruntime",
+"packaging"
+],
+[
+"onnxruntime",
+"protobuf"
+],
+[
+"opencv-contrib-python",
+"numpy"
+],
+[
+"opencv-python",
+"numpy"
+],
+[
+"opencv-python-headless",
+"numpy"
+],
+[
+"openpyxl",
+"et-xmlfile"
+],
+[
+"pandas",
+"numpy"
+],
+[
+"pandas",
+"python-dateutil"
+],
+[
+"pdf2image",
+"pillow"
+],
+[
+"pdfminer-six",
+"charset-normalizer"
+],
+[
+"pdfminer-six",
+"cryptography"
+],
+[
+"pdfplumber",
+"pdfminer-six"
+],
+[
+"pdfplumber",
+"pillow"
+],
+[
+"pdfplumber",
+"pypdfium2"
+],
+[
+"pikepdf",
+"lxml"
+],
+[
+"pikepdf",
+"packaging"
+],
+[
+"pikepdf",
+"pillow"
+],
+[
+"pipx",
+"argcomplete"
+],
+[
+"pipx",
+"colorama"
+],
+[
+"pipx",
+"packaging"
+],
+[
+"pipx",
+"platformdirs"
+],
+[
+"pipx",
+"userpath"
+],
+[
+"playwright",
+"greenlet"
+],
+[
+"playwright",
+"pyee"
+],
+[
+"pyee",
+"typing-extensions"
+],
+[
+"pyjwt",
+"typing-extensions"
+],
+[
+"pymdown-extensions",
+"markdown"
+],
+[
+"pymdown-extensions",
+"pyyaml"
+],
+[
+"pypdf",
+"typing-extensions"
+],
+[
+"pytesseract",
+"packaging"
+],
+[
+"pytesseract",
+"pillow"
+],
+[
+"python-dateutil",
+"six"
+],
+[
+"python-docx",
+"lxml"
+],
+[
+"python-docx",
+"typing-extensions"
+],
+[
+"python-pptx",
+"lxml"
+],
+[
+"python-pptx",
+"pillow"
+],
+[
+"python-pptx",
+"typing-extensions"
+],
+[
+"python-pptx",
+"xlsxwriter"
+],
+[
+"pyyaml-env-tag",
+"pyyaml"
+],
+[
+"reportlab",
+"charset-normalizer"
+],
+[
+"reportlab",
+"pillow"
+],
+[
+"requests",
+"certifi"
+],
+[
+"requests",
+"charset-normalizer"
+],
+[
+"requests",
+"idna"
+],
+[
+"requests",
+"urllib3"
+],
+[
+"scikit-image",
+"imageio"
+],
+[
+"scikit-image",
+"lazy-loader"
+],
+[
+"scikit-image",
+"networkx"
+],
+[
+"scikit-image",
+"numpy"
+],
+[
+"scikit-image",
+"packaging"
+],
+[
+"scikit-image",
+"pillow"
+],
+[
+"scikit-image",
+"scipy"
+],
+[
+"scikit-image",
+"tifffile"
+],
+[
+"scikit-learn",
+"joblib"
+],
+[
+"scikit-learn",
+"narwhals"
+],
+[
+"scikit-learn",
+"numpy"
+],
+[
+"scikit-learn",
+"scipy"
+],
+[
+"scikit-learn",
+"threadpoolctl"
+],
+[
+"scipy",
+"numpy"
+],
+[
+"seaborn",
+"matplotlib"
+],
+[
+"seaborn",
+"numpy"
+],
+[
+"seaborn",
+"pandas"
+],
+[
+"sounddevice",
+"cffi"
+],
+[
+"sympy",
+"mpmath"
+],
+[
+"tabula-py",
+"distro"
+],
+[
+"tabula-py",
+"numpy"
+],
+[
+"tabula-py",
+"pandas"
+],
+[
+"tifffile",
+"numpy"
+],
+[
+"userpath",
+"click"
+],
+[
+"werkzeug",
+"markupsafe"
+]
+],
+"uninstalled_requirements_skipped": 8
+}

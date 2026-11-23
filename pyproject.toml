@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "separation-planner"
+version = "1.0.0"
+description = "AI-assisted carve-out planning: dependency graph, SCC-based wave sequencing, MCP server, Agent Skills"
+requires-python = ">=3.10"
+dependencies = ["networkx>=3.2", "scipy>=1.11", "PyYAML>=6.0"]
+[project.optional-dependencies]
+viz = ["matplotlib>=3.8"]
+neo4j = ["neo4j>=5.20"]
+[project.scripts]
+separation-planner = "separation_planner.cli:main"
+separation-planner-mcp = "separation_planner.mcp_server:main"
+[tool.setuptools.packages.find]
+where = ["src"]

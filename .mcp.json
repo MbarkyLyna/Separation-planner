@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "separation-planner": {
+      "command": "python3",
+      "args": ["-m", "separation_planner.mcp_server"],
+      "env": { "PYTHONPATH": "src" }
+    }
+  }
+}

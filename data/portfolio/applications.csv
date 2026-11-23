@@ -1,0 +1,31 @@
+app_id,name,domain,scope,criticality,hosting,eol_year
+A01,SAP S/4HANA ERP,Finance & Supply,shared,5,I04,
+A02,Salesforce CRM,Sales,carve,4,I02,
+A03,Workday HCM,HR,shared,5,I02,
+A04,Payroll Engine,HR,carve,5,I01,
+A05,Enterprise Data Warehouse,Analytics,shared,4,I02,
+A06,BI Reporting,Analytics,carve,3,I02,
+A07,MES Plant Floor,Manufacturing,carve,5,I03,2028
+A08,PLM,Engineering,carve,4,I01,
+A09,Warehouse Management,Logistics,carve,4,I01,
+A10,Transport Management,Logistics,carve,3,I02,
+A11,E-commerce Portal,Sales,carve,4,I02,
+A12,Customer Portal,Sales,carve,3,I02,
+A13,Pricing Engine,Sales,carve,4,I01,2027
+A14,CPQ,Sales,carve,3,I02,
+A15,Treasury Management,Finance,retain,5,I08,
+A16,Group Consolidation,Finance,retain,5,I01,
+A17,Procurement (Ariba),Procurement,shared,4,I02,
+A18,AP Automation,Finance,carve,3,I01,
+A19,Identity Provider / AD,IT,shared,5,I01,
+A20,Email & Collaboration,IT,shared,5,I02,
+A21,ITSM (ServiceNow),IT,shared,3,I02,
+A22,Group Intranet,IT,retain,1,I07,
+A23,Quality Management,Quality,carve,4,I01,
+A24,EHS Safety,Quality,carve,3,I02,
+A25,Master Data Management,Data,shared,4,I01,
+A26,Integration Bus (ESB),IT,shared,5,I01,
+A27,Document Management,IT,carve,3,I01,
+A28,Contract Management,Legal,carve,2,I02,
+A29,Legacy Order Management,Sales,carve,3,I01,2027
+A30,Legacy Billing,Finance,carve,3,I01,2027
