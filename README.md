@@ -1,76 +1,342 @@
-# Separation Planner: AI-assisted carve-out planning (MCP + Neo4j)
+# Separation Planner: AI-Assisted IT Carve-Out Planning (MCP + Neo4j)
 
-Models an application portfolio (applications, interfaces, data stores, infrastructure, contracts, TSA services) as a **dependency graph**, exposes it through a **Model Context Protocol server**, **sequences** the separation (circular dependencies collapsed via strongly connected components, waves = topological layers, independently verified), and ships **Agent Skills** that turn the result into a separation plan, cutover runbook draft, TSA exit schedule and risk register, evaluated against a hand-built reference plan.
+## Overview
 
+Separation Planner is an AI-assisted decision-support platform for planning IT separation during corporate carve-outs, divestitures, and organizational restructuring.
+
+It models an enterprise application portfolio—including applications, interfaces, data stores, infrastructure, contracts, and Transitional Service Agreement (TSA) services—as a dependency graph. The platform validates portfolio data, identifies circular dependencies, determines separation sequencing, verifies planning constraints, and generates structured separation deliverables.
+
+The solution combines graph-based dependency analysis, a Model Context Protocol (MCP) server, Neo4j-compatible graph export, and specialized Agent Skills to support the production of:
+
+- IT separation plans
+- Application cutover runbooks
+- TSA exit schedules
+- Separation risk registers
+
+The sequencing engine uses Strongly Connected Component (SCC) analysis to identify interdependent assets, collapses circular dependencies, and calculates execution waves through topological ordering. An independent verification process validates the resulting sequence against dependency constraints.
+
+### Architecture
+
+```text
+CSV Portfolio
+     │
+     ▼
+Portfolio Ingestion
+(Multilingual, Layout-Robust, Content-Typed)
+     │
+     ▼
+Data Validation
+(Fail-Closed Validation)
+     │
+     ▼
+Dependency Graph
+(NetworkX / Neo4j Cypher Export)
+     │
+     ▼
+SCC Detection & Condensation
+     │
+     ▼
+Separation Wave Calculation
+(Topological Ordering)
+     │
+     ▼
+Independent Constraint Verification
+     │
+     ├── Boundary Dependencies
+     ├── TSA Exit Schedule
+     └── Risk Register
+     │
+     ▼
+Separation Deliverables
+     ├── Separation Plan
+     ├── Cutover Runbook
+     ├── TSA Exit Schedule
+     └── Risk Register
+
+MCP Server (14 Tools)
+     │
+     ▼
+Agent Skills
+     │
+     ▼
+Workflow Orchestration & Deliverable Generation
 ```
-CSV portfolio ─► ingest (multilingual, layout-robust, content-typed) ─► validate (fail-closed)
-      ─► graph (NetworkX; Cypher export for Neo4j) ─► SCC collapse + wave layers ─► constraint verifier
-      ─► boundary deps · TSA schedule · risk register ─► 4 deliverables (templates live in skills/)
-                         ▲
-        MCP server (14 tools, stdio JSON-RPC) ◄── Agent Skills drive the workflow
-```
 
-## Quick start
+## Quick Start
+
+### Installation
+
 ```bash
-pip install -r requirements.txt            # networkx, scipy, pyyaml  (matplotlib optional)
-make all                                   # data → tests → demo run → benchmarks
-python -m separation_planner.cli run --data data/portfolio --out outputs/demo --reference data/reference/expert_plan.yaml
-python -m separation_planner.mcp_server    # MCP over stdio; config example in .mcp.json
+pip install -r requirements.txt
 ```
-Demo outputs are committed in `outputs/demo/` (plan, runbook, TSA schedule, risk register, evaluation, `wave_plan.png`).
 
-## What is real and what is not (read this)
-| Item | Status |
+Dependencies include NetworkX, SciPy, and PyYAML. Matplotlib is optional.
+
+### Execute the Complete Pipeline
+
+```bash
+make all
+```
+
+This executes portfolio generation, validation tests, the demonstration workflow, and benchmarks.
+
+### Run the Separation Planner
+
+```bash
+python -m separation_planner.cli run \
+  --data data/portfolio \
+  --out outputs/demo \
+  --reference data/reference/expert_plan.yaml
+```
+
+### Start the MCP Server
+
+```bash
+python -m separation_planner.mcp_server
+```
+
+The MCP server communicates through stdio using JSON-RPC. An example configuration is provided in `.mcp.json`.
+
+Demonstration deliverables are available in `outputs/demo/`, including the separation plan, cutover runbook, TSA schedule, risk register, evaluation report, and wave visualization.
+
+## Data Sources and Validation Scope
+
+The solution has been evaluated using both synthetic enterprise portfolio data and real software dependency graphs.
+
+| Component | Data Source | Validation Scope |
+|---|---|---|
+| Enterprise portfolio | Deterministically generated 30-application portfolio | Functional validation of ingestion, dependency modeling, sequencing, and deliverable generation |
+| Python package graph | 130 installed Python packages | Validation against real package dependency relationships |
+| Python standard library graph | Source-parsed import relationships across 513 modules and 2,061 edges | Validation of dependency sequencing and circular dependency detection |
+| Reference separation plan | Project-authored reference plan established before engine execution | Comparative evaluation of sequencing, SCC detection, TSA ordering, and risk identification |
+| Multilingual ingestion | Synthetic EN, DE, FR, ES, IT, NL, PT, and SV portfolio variants | Evaluation of language and layout robustness |
+| Neo4j integration | Cypher export and graph queries | Unit-tested export; live Neo4j integration remains unverified |
+| MCP integration | Standard-library JSON-RPC implementation | Stdio protocol testing; external MCP client compatibility remains unverified |
+
+The enterprise portfolio is synthetic because operational carve-out portfolios typically contain confidential business and technology information.
+
+The reference plan is an internally authored benchmark rather than an independently validated practitioner assessment. Consequently, comparative evaluation measures agreement with the reference methodology rather than absolute separation-planning accuracy.
+
+The multilingual datasets preserve the underlying portfolio content while varying headers, enumerations, column ordering, delimiters, decimal formats, and table structures. These datasets evaluate controlled ingestion robustness and do not establish performance on arbitrary real-world enterprise exports.
+
+## Performance and Validation Results
+
+### 1. Dependency Sequencing
+
+The sequencing engine was evaluated against three dependency graphs.
+
+| Dataset | Nodes | Edges | Multi-Node SCCs | Execution Waves | Constraint Violations | Independent Oracle Agreement |
+|---|---:|---:|---:|---:|---:|---|
+| Installed Python packages | 130 | 173 | 0 | 5 | 0 | Pass |
+| Python standard library | 513 | 2,061 | 7 (largest: 214) | 8 | 0 | Pass |
+| Enterprise reference portfolio | 43 in-scope | 129 | 3 | 9 | 0 | Pass |
+
+The independent verification oracle uses Kahn's algorithm on the reversed condensation graph, providing an alternative implementation for validating the calculated execution waves.
+
+Wave count corresponds to the longest dependency chain and represents the minimum number of layers under strict dependency ordering.
+
+The evaluation confirms that the engine correctly handles both acyclic dependency structures and graphs containing circular dependencies.
+
+### 2. Strongly Connected Component Performance
+
+Benchmark results are documented in `benchmarks/results/scc.md`.
+
+NetworkX was selected as the production SCC implementation following comparative benchmarking.
+
+| Algorithm | Package Graph | Standard Library Graph | 100K-Node Synthetic Graph |
+|---|---:|---:|---:|
+| NetworkX | 0.19 ms | 0.91 ms | 286 ms |
+| Kosaraju | 544 ms | Not reported | Not reported |
+| Iterative Tarjan | 530 ms | Not reported | Not reported |
+
+All implementations produced identical SCC partitions on the evaluated graphs.
+
+### 3. Multilingual Portfolio Ingestion
+
+The ingestion pipeline progressively combines:
+
+- M0: Exact header matching
+- M1: Multilingual terminology matching (EN, DE, FR, ES)
+- M2: Fuzzy cognate matching
+- M3: Content-based typing
+- M4: Structural typing, including uniqueness, enumeration classes, elimination rules, and table detection
+
+The final M4 implementation is the default ingestion configuration.
+
+#### Held-Out Evaluation
+
+The evaluation distinguishes development languages from previously unseen languages.
+
+Italian and Dutch were used during the initial development and refinement cycle. Portuguese and Swedish were subsequently introduced as untouched held-out languages.
+
+| Matcher | Dataset | Column F1 | Table Detection | Identical Zero-Shot Plans | Fail-Closed Blocks | Silently Incorrect Plans | Identical After Enum Resolution |
+|---|---|---:|---:|---:|---:|---:|---:|
+| M0 Exact | Development | 0.264 | 0.375 | 1/4 | 0/4 | 3/4 | 1/4 |
+| M0 Exact | Held-out PT/SV | 0.000 | 0.042 | 0/4 | 0/4 | 4/4 | 0/4 |
+| M3 Content | Held-out PT/SV | 0.795 | 0.817 | 0/4 | 4/4 | 0/4 | 2/4 |
+| **M4 Structural** | **Development** | **1.000** | **1.000** | **4/4** | **0/4** | **0/4** | **4/4** |
+| **M4 Structural** | **Held-out PT/SV** | **1.000** | **1.000** | **0/4** | **4/4** | **0/4** | **4/4** |
+
+Enumeration resolution is evaluated separately from structural column mapping. The agent supplies semantic mappings through `set_enum_mapping`, with 1–8 labels per dataset.
+
+The held-out evaluation demonstrates an important distinction:
+
+- Structural column mapping generalizes across the tested unseen languages.
+- Semantic enumeration interpretation requires additional information.
+- When enumeration semantics cannot be established reliably, the pipeline blocks planning rather than generating potentially incorrect separation decisions.
+
+This fail-closed behavior prevents ambiguous classifications from propagating into downstream planning outputs.
+
+### 4. Separation Plan Evaluation
+
+The generated separation plan was compared against the reference plan.
+
+Detailed metrics are available in `outputs/demo/evaluation.md`.
+
+| Evaluation Metric | Result |
+|---|---:|
+| Application wave ranking — Kendall τ-b | 0.90 |
+| Application wave ranking — Spearman | 0.94 |
+| Exact wave agreement after dense re-ranking | 81.5% |
+| SCC recovery — Precision | 1.00 |
+| SCC recovery — Recall | 1.00 |
+| SCC recovery — F1 | 1.00 |
+| TSA exit-order ranking — Kendall τ-b | 0.94 |
+| Top-risk-asset recall@5 | 0.40 |
+| Top-risk-asset recall@10 | 0.80 |
+| Engine constraint violations | 0 |
+
+The wave-ranking differences reflect variations in sequencing priorities, particularly the deliberate deferral of customer-facing and audit-sensitive systems in the reference plan.
+
+Risk identification shows strong overlap at the top ten assets. However, the current rule engine does not explicitly model plant-floor criticality, resulting in lower prioritization of Manufacturing Execution Systems (MES) and Product Lifecycle Management (PLM) assets relative to the reference.
+
+The constraint verifier also identified one dependency-ordering violation in the reference plan: application A21 was scheduled in the same wave as its dependency A03.
+
+## MCP Interface
+
+The platform exposes 14 tools through its MCP server, enabling structured access to portfolio ingestion, graph analysis, sequencing, verification, and deliverable generation.
+
+| Tool | Function |
 |---|---|
-| 30-application portfolio | **Fictional by design.** Real carve-out portfolios are confidential. Generated deterministically by `data/generate_reference_portfolio.py`. |
-| Engine validation data | **Real**: (a) the dependency graph of the 130 installed Python packages, (b) the import graph of the Python standard library parsed from source with `ast` (513 modules, 2,061 edges, 7 real cycles). Snapshots in `data/real/`; regenerate with `--live`. |
-| Reference "expert" plan | **Authored by the project author before running the engine, not an independent human expert.** Replace `data/reference/expert_plan.yaml` with a practitioner's plan for a meaningful evaluation. |
-| Held-out languages/layouts | **Synthetic re-skins** of the same content (headers/enums translated by the author, shuffled columns/rows, `;` delimiter, decimal commas, adjacency-list layout). Tests ingestion robustness, not messy real exports (merged cells, Excel, abbreviations). |
-| Neo4j | Cypher export is unit-tested; **live push is untested** (no Neo4j in the build environment). `neo4j/queries.cypher` includes a GDS SCC query. |
-| MCP | Implemented as a **stdlib JSON-RPC server** (the `mcp` SDK was not installable offline). Tested over stdio; not yet tested against Claude Desktop / Claude Code clients. |
+| `import_portfolio` | Import portfolio datasets |
+| `set_enum_mapping` | Define semantic mappings for enumeration values |
+| `validate_portfolio` | Validate portfolio completeness and consistency |
+| `list_assets` | Retrieve modeled portfolio assets |
+| `get_dependency_map` | Retrieve dependency relationships |
+| `find_cycles` | Identify circular dependencies |
+| `compute_waves` | Calculate separation execution waves |
+| `check_constraints` | Verify sequencing constraints |
+| `boundary_dependencies` | Identify dependencies crossing separation boundaries |
+| `tsa_exit_schedule` | Generate TSA exit sequencing |
+| `risk_register` | Identify and prioritize separation risks |
+| `generate_deliverables` | Generate separation documentation |
+| `evaluate_against_reference` | Compare results against a reference plan |
+| `export_cypher` | Export the dependency graph as Neo4j-compatible Cypher |
 
-## Results (all reproducible with `make bench` / `make run`)
+## Agent Skills
 
-**1. Sequencing engine on real graphs** (`benchmarks/real_*.py`)
-| Graph | Nodes | Edges | SCCs>1 | Waves | Violations | Independent oracle agrees |
-|---|---|---|---|---|---|---|
-| Installed Python packages (real) | 130 | 173 | 0 | 5 | 0 | ✅ |
-| Python stdlib imports (real) | 513 | 2,061 | 7 (largest 214) | 8 | 0 | ✅ |
-| Reference portfolio (fictional) | 43 in-scope | 129 | 3 (A01+A25, A13+A14, A29+A30) | 9 | 0 | ✅ |
+The platform includes five specialized Agent Skills in `skills/`:
 
-The oracle is Kahn generations of the reversed condensation, a different algorithm. Wave count equals longest dependency chain, which is the minimum for strict ordering (unit-tested). The package graph is acyclic; cycle handling is exercised by the stdlib graph and the portfolio.
+| Skill | Responsibility |
+|---|---|
+| `separation-methodology` | Defines the separation workflow, methodology, and execution guardrails |
+| `separation-plan` | Produces the application separation plan |
+| `cutover-runbook` | Structures application cutover activities |
+| `tsa-exit-schedule` | Produces the TSA exit schedule |
+| `risk-register` | Structures and prioritizes separation risks |
 
-**2. SCC implementation benchmark** (`benchmarks/results/scc.md`), identical partitions on all graphs. `networkx` was fastest (0.19 ms on the package graph, 0.91 ms on stdlib, 286 ms on a 100k-node synthetic graph) versus Kosaraju (544 ms) and a hand-written iterative Tarjan (530 ms), so it is the engine's implementation.
+Each skill contains reusable templates. These templates serve as the single source of truth for both agent-generated outputs and Python-based document rendering.
 
-**3. Ingestion: in-distribution vs out-of-distribution** (`benchmarks/results/ingest.md`). Matchers: M0 exact names → M1 +multilingual lexicon (EN/DE/FR/ES) → M2 +fuzzy cognates → M3 +content typing → **M4 +structural typing** (uniqueness, enum class count, elimination, content-based table detection). Process, stated honestly: v1 results were measured first (`ingest_v1_baseline_before_tuning.md`: zero-shot IT/NL column F1 ≤ 0.84 and *silently wrong plans*); fixes were developed on IT/NL; **PT/SV were then added as fresh, untouched languages** for the real held-out test.
+## Technical Design and Controls
 
-| Matcher | Group | Column F1 | Table detection | Plan identical zero-shot | Fail-closed block | **Silently wrong** | Identical after resolving enum labels* |
-|---|---|---|---|---|---|---|---|
-| M0 exact | dev (EN/DE/FR/ES) | 0.264 | 0.375 | 1/4 | 0/4 | 3/4 | 1/4 |
-| M0 exact | fresh held-out PT/SV | 0.000 | 0.042 | 0/4 | 0/4 | 4/4 | 0/4 |
-| M3 content | fresh held-out PT/SV | 0.795 | 0.817 | 0/4 | 4/4 | 0/4 | 2/4 |
-| **M4 structural (default)** | dev | **1.000** | 1.000 | 4/4 | 0/4 | 0/4 | 4/4 |
-| **M4 structural (default)** | **fresh held-out PT/SV** | **1.000** | **1.000** | 0/4 | 4/4 | **0/4** | **4/4** |
+### Fail-Closed Validation
 
-\*Oracle labels, i.e. what the agent supplies through `set_enum_mapping` (1-8 labels per dataset). **Zero-shot, unseen-language portfolios are blocked, not planned.** The matcher cannot safely infer that "partilhado" means *shared*, and guessing scope silently corrupts the plan. The skill tells the agent to translate only unambiguous labels and ask otherwise. Column mapping itself generalised fully; the semantic enum step is the remaining gap.
+Portfolio analysis is blocked when validation errors are detected. The `analyse()` operation raises `PortfolioNotReady` rather than proceeding with incomplete or ambiguous input data.
 
-**4. Plan vs hand-built reference** (`outputs/demo/evaluation.md`)
-- Kendall τ-b on application waves **0.90** (Spearman 0.94); exact wave match after dense re-ranking 81.5% (the reference deliberately defers customer-facing/audit-sensitive systems)
-- SCC recovery P/R/F1 **1.0/1.0/1.0**; TSA exit-order τ-b **0.94**
-- Top-risk-asset recall@10 **0.80** (@5 0.40). The rule engine ranks the MES (OT, crit 5) and PLM below the reference because no rule models plant-floor criticality
-- Engine violations **0**; the **reference plan has 1**: it puts A21 in the same wave as its dependency A03. The verifier caught an error in the hand-built plan.
+This control prevents invalid portfolio structures from propagating into separation decisions.
 
-## MCP tools
-`import_portfolio` · `set_enum_mapping` · `validate_portfolio` · `list_assets` · `get_dependency_map` · `find_cycles` · `compute_waves` · `check_constraints` · `boundary_dependencies` · `tsa_exit_schedule` · `risk_register` · `generate_deliverables` · `evaluate_against_reference` · `export_cypher`
+### Dependency Direction Control
 
-## Agent Skills (`skills/`)
-`separation-methodology` (workflow + guardrails) · `separation-plan` · `cutover-runbook` · `tsa-exit-schedule` · `risk-register`. Each skill's `templates/` folder is the single source of truth: the Python renderer reads those same templates.
+Dependency direction is derived from explicit provider/consumer headers where available. When headers are unavailable, column ordering is used with an explicit confirmation warning.
 
-## Design decisions worth knowing
-- **Fail closed.** `analyse()` raises `PortfolioNotReady` on any validation error rather than planning from partial data. The v1 benchmark showed the alternative silently produced wrong plans.
-- **Direction is never decided by content.** `provider`/`consumer` come from headers, else column order with an explicit "CONFIRM" warning. A flipped edge reverses the wave order.
-- **Verifier is separate from the sequencer** and is unit-tested against tampered plans.
-- Wave durations are uniform and TSA/risk rules are simple and inspectable by design; they are decision support, not forecasts.
+This control is important because reversing a dependency relationship can change the calculated execution sequence.
 
-## Layout
-`src/separation_planner/` engine, ingestion, planning, reports, MCP, Neo4j · `skills/` · `data/` · `benchmarks/` (+`results/`) · `tests/` (24 tests, `make test`) · `neo4j/` · `outputs/demo/`
+### Independent Constraint Verification
+
+The constraint verifier is implemented separately from the sequencing engine and is tested against deliberately modified plans.
+
+This separation provides an independent validation layer for identifying dependency-ordering violations.
+
+### Transparent Planning Assumptions
+
+Wave durations are uniform, while TSA and risk prioritization rely on explicit, inspectable rules.
+
+These assumptions support reproducibility and explainability. The resulting outputs are decision-support artifacts rather than predictive forecasts or substitutes for practitioner assessment.
+
+## Current Validation Boundaries
+
+The current implementation establishes functional capability across controlled portfolio datasets and real software dependency graphs. The following areas remain outside the validated scope:
+
+| Area | Current Status |
+|---|---|
+| Arbitrary enterprise spreadsheet ingestion | Not established; evaluation covers controlled CSV layouts |
+| Live Neo4j deployment | Cypher export is unit-tested; live integration is unverified |
+| External MCP client compatibility | Stdio JSON-RPC is tested; Claude Desktop and Claude Code compatibility is unverified |
+| Independent practitioner benchmarking | Reference plan is project-authored |
+| Semantic interpretation of unseen enumeration values | Requires explicit mapping or confirmation |
+| Enterprise-specific operational criticality | Not fully represented in the current risk rules |
+| Real-world separation outcome prediction | Not evaluated |
+
+These boundaries define the scope of the current validation evidence and identify areas for further integration and evaluation.
+
+## Repository Structure
+
+```text
+src/
+  separation_planner/
+    Engine, ingestion, planning, reporting,
+    MCP server, and Neo4j integration
+
+skills/
+  Separation methodology and deliverable-generation skills
+
+data/
+  Portfolio datasets, reference plans,
+  multilingual variants, and real dependency graphs
+
+benchmarks/
+  Benchmark implementations and results
+
+tests/
+  Automated validation tests
+
+neo4j/
+  Cypher queries and graph operations
+
+outputs/
+  demo/
+    Generated separation plan
+    Cutover runbook
+    TSA exit schedule
+    Risk register
+    Evaluation report
+    Wave visualization
+```
+
+## Reproducibility
+
+The project includes automated tests, benchmark scripts, deterministic portfolio generation, and reproducible demonstration outputs.
+
+```bash
+make test
+make bench
+make run
+```
+
+The complete pipeline can be executed using:
+
+```bash
+make all
+```
+
+The current test suite contains 24 tests covering ingestion, dependency modeling, sequencing, constraint verification, and related functionality.
