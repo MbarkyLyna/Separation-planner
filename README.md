@@ -1,6 +1,6 @@
 # Separation Planner
 
-Decision support for IT carve-outs and divestitures. From an application portfolio export, it builds the dependency graph, sequences the separation into cutover waves, schedules the exit from transitional services, ranks separation risks, and produces the planning documents.
+Decision support for IT carve-outs and divestitures. From an application portfolio export, it builds the dependency graph, sequences the separation into cutover waves, schedules the exit from transitional services, ranks separation risks, and produces the planning documents. It is built around a **Model Context Protocol (MCP) server**, so any MCP-compatible AI assistant can run the whole workflow as a guided conversation, with a person confirming every judgement call; the same engine is available from a command line.
 
 ## What it delivers
 
@@ -16,8 +16,50 @@ Decision support for IT carve-outs and divestitures. From an application portfol
 CSV portfolio ─► ingest (multilingual, layout-tolerant) ─► validation (fail-closed)
       ─► dependency graph ─► strongly-connected-component collapse + wave layers ─► independent constraint verifier
       ─► boundary dependencies · TSA schedule · risk register ─► deliverables
-Interfaces:  CLI · MCP server (for Claude and other MCP clients) · Neo4j export/push
+Interfaces:  MCP server (16 tools, for any MCP-compatible AI assistant) · CLI · Neo4j export/push
 ```
+
+## AI-assisted workflow with MCP
+
+The planner ships an [MCP](https://modelcontextprotocol.io) server (`separation-planner-mcp`, stdio). An MCP-compatible assistant connects to it, calls the planner's tools, and walks a user through a separation: import the portfolio, resolve mapping questions, compute the plan, review risks, and generate the documents. The assistant holds the conversation; the planner does the computation and enforces the controls, so the numbers come from the engine and not from the model.
+
+**How a session runs**
+
+1. The assistant imports the portfolio folder and reports the data provenance and any mapping warnings.
+2. Ingestion questions go to the user: uncertain column mappings, interface direction, ambiguous numbers, category labels the lexicon cannot read. The assistant can ask the model step to propose classes for those labels, then shows every proposal.
+3. Only after the user confirms does the assistant record the confirmation (`acknowledge_warnings`). Planning tools refuse to run while a blocking warning is open, so an assistant cannot skip this step.
+4. The assistant computes the waves for the Day-1 date the user gives, checks the plan against all dependencies, and reviews boundary dependencies, TSA exits and risks with the user.
+5. It generates the deliverables and the run manifest, which records the parameters, data provenance and every confirmed warning.
+
+Five Agent Skills in `skills/` (methodology and guardrails, separation plan, cutover runbook, TSA exit schedule, risk register) give the assistant the workflow, the review questions to ask, and the rules it must not break, such as never confirming a warning on its own initiative.
+
+**Tools**
+
+| Stage | Tools |
+|---|---|
+| Load and map | `import_portfolio` · `set_enum_mapping` · `resolve_enum_labels_with_llm` · `acknowledge_warnings` · `validate_portfolio` |
+| Explore | `list_assets` · `get_dependency_map` · `find_cycles` |
+| Plan | `compute_waves` · `check_constraints` · `boundary_dependencies` · `tsa_exit_schedule` · `risk_register` |
+| Deliver | `generate_deliverables` · `evaluate_against_reference` · `export_cypher` |
+
+**Connecting an assistant**
+
+Register the server as a stdio MCP server in the client. Generic configuration (see `.mcp.json`):
+```json
+{
+  "mcpServers": {
+    "separation-planner": {
+      "command": "separation-planner-mcp",
+      "env": { "SEPARATION_PLANNER_ROOTS": "/data/portfolio:/data/out" }
+    }
+  }
+}
+```
+Claude Code: `claude mcp add separation-planner -e SEPARATION_PLANNER_ROOTS=/data/portfolio:/data/out -- separation-planner-mcp`
+
+Set `ANTHROPIC_API_KEY` in the server's environment to enable `resolve_enum_labels_with_llm`; the other 15 tools need no key.
+
+**Access control.** `SEPARATION_PLANNER_ROOTS` (path-separator-delimited) limits the directories the server may read and write; the default is the working directory. The server holds one portfolio per process.
 
 ## Quality controls
 
@@ -68,20 +110,6 @@ Column names and category labels are recognised in English, German, French and S
 
 ### Model configuration
 `ANTHROPIC_API_KEY` (required for the model step), `SEPARATION_PLANNER_LLM_MODEL` (default `claude-sonnet-5-5`), `ANTHROPIC_BASE_URL` (optional gateway or proxy).
-
-## Use with Claude (MCP)
-
-The server exposes 16 tools over stdio; five Agent Skills in `skills/` guide the workflow (methodology and guardrails, separation plan, cutover runbook, TSA exit schedule, risk register).
-
-Claude Code:
-```bash
-claude mcp add separation-planner -e SEPARATION_PLANNER_ROOTS=/data/portfolio:/data/out -- separation-planner-mcp
-```
-Claude Desktop / other clients: use `.mcp.json` as a template (`command`, `env`).
-
-`SEPARATION_PLANNER_ROOTS` (path-separator-delimited) limits the directories the server may read and write; the default is the working directory.
-
-Tools: `import_portfolio` · `set_enum_mapping` · `resolve_enum_labels_with_llm` · `acknowledge_warnings` · `validate_portfolio` · `list_assets` · `get_dependency_map` · `find_cycles` · `compute_waves` · `check_constraints` · `boundary_dependencies` · `tsa_exit_schedule` · `risk_register` · `generate_deliverables` · `evaluate_against_reference` · `export_cypher`
 
 ## Neo4j
 
