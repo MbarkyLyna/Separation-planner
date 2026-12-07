@@ -1,6 +1,8 @@
-# Separation Plan: Aurelia Group → Nova Components
+> ⚠ **DATA PROVENANCE: DEMO / FICTIONAL data.** Fictional 30-application portfolio used for demonstration and automated tests. It is not client data. Do not present as a client plan.
 
-_Generated 2026-11-22 by Separation Planner v1.0.0 · timeline start 2027-01-11 · wave length 6 weeks_
+# Separation Plan: Demonstration portfolio
+
+_Generated 2026-12-06 by Separation Planner v1.1.0 · timeline start 2027-01-11 · wave length 6 weeks_
 
 ## 1. Executive summary
 43 in-scope assets (27 applications) sequenced into **9 waves**; 3 circular-dependency cluster(s) require joint cutover; 0 uncovered forward boundary dependencies; top risk score 25.
@@ -25,108 +27,108 @@ Dependency graph (edge = *depends on*) built from applications, interfaces, data
 ```mermaid
 graph LR
   subgraph W3["Wave 3"]
-    A19["A19 Identity Provider / AD"]
+    N16["A19 Identity Provider / AD"]
   end
   subgraph W4["Wave 4"]
-    A03["A03 Workday HCM"]
-    A20["A20 Email & Collaboration"]
-    A26["A26 Integration Bus (ESB)"]
-    A27["A27 Document Management"]
+    N2["A03 Workday HCM"]
+    N17["A20 Email & Collaboration"]
+    N22["A26 Integration Bus (ESB)"]
+    N23["A27 Document Management"]
   end
   subgraph W5["Wave 5"]
-    A01["A01 SAP S/4HANA ERP"]
-    A21["A21 ITSM (ServiceNow)"]
-    A24["A24 EHS Safety"]
-    A25["A25 Master Data Management"]
+    N0["A01 SAP S/4HANA ERP"]
+    N18["A21 ITSM (ServiceNow)"]
+    N20["A24 EHS Safety"]
+    N21["A25 Master Data Management"]
   end
   subgraph W6["Wave 6"]
-    A02["A02 Salesforce CRM"]
-    A04["A04 Payroll Engine"]
-    A08["A08 PLM"]
-    A09["A09 Warehouse Management"]
-    A17["A17 Procurement (Ariba)"]
-    A29["A29 Legacy Order Managemen"]
-    A30["A30 Legacy Billing"]
+    N1["A02 Salesforce CRM"]
+    N3["A04 Payroll Engine"]
+    N7["A08 PLM"]
+    N8["A09 Warehouse Management"]
+    N14["A17 Procurement (Ariba)"]
+    N25["A29 Legacy Order Managemen"]
+    N26["A30 Legacy Billing"]
   end
   subgraph W7["Wave 7"]
-    A07["A07 MES Plant Floor"]
-    A10["A10 Transport Management"]
-    A12["A12 Customer Portal"]
-    A13["A13 Pricing Engine"]
-    A14["A14 CPQ"]
-    A18["A18 AP Automation"]
-    A28["A28 Contract Management"]
+    N6["A07 MES Plant Floor"]
+    N9["A10 Transport Management"]
+    N11["A12 Customer Portal"]
+    N12["A13 Pricing Engine"]
+    N13["A14 CPQ"]
+    N15["A18 AP Automation"]
+    N24["A28 Contract Management"]
   end
   subgraph W8["Wave 8"]
-    A05["A05 Enterprise Data Wareho"]
-    A11["A11 E-commerce Portal"]
-    A23["A23 Quality Management"]
+    N4["A05 Enterprise Data Wareho"]
+    N10["A11 E-commerce Portal"]
+    N19["A23 Quality Management"]
   end
   subgraph W9["Wave 9"]
-    A06["A06 BI Reporting"]
+    N5["A06 BI Reporting"]
   end
-  A26 --> A01
-  A25 --> A01
-  A19 --> A02
-  A26 --> A02
-  A25 --> A02
-  A19 --> A03
-  A01 --> A04
-  A03 --> A04
-  A01 --> A05
-  A03 --> A05
-  A09 --> A05
-  A07 --> A05
-  A02 --> A05
-  A01 --> A06
-  A05 --> A06
-  A26 --> A07
-  A25 --> A07
-  A08 --> A07
-  A25 --> A08
-  A27 --> A08
-  A26 --> A09
-  A25 --> A09
-  A01 --> A09
-  A01 --> A10
-  A09 --> A10
-  A19 --> A11
-  A26 --> A11
-  A09 --> A11
-  A13 --> A11
-  A19 --> A12
-  A02 --> A12
-  A29 --> A12
-  A25 --> A13
-  A01 --> A13
-  A14 --> A13
-  A02 --> A14
-  A13 --> A14
-  A19 --> A17
-  A26 --> A17
-  A01 --> A17
-  A26 --> A18
-  A01 --> A18
-  A17 --> A18
-  A19 --> A20
-  A19 --> A21
-  A03 --> A21
-  A08 --> A23
-  A07 --> A23
-  A27 --> A23
-  A19 --> A24
-  A03 --> A24
-  A26 --> A25
-  A01 --> A25
-  A19 --> A26
-  A19 --> A27
-  A27 --> A28
-  A17 --> A28
-  A25 --> A29
-  A01 --> A29
-  A30 --> A29
-  A01 --> A30
-  A29 --> A30
+  N22 --> N0
+  N21 --> N0
+  N16 --> N1
+  N22 --> N1
+  N21 --> N1
+  N16 --> N2
+  N0 --> N3
+  N2 --> N3
+  N0 --> N4
+  N2 --> N4
+  N8 --> N4
+  N6 --> N4
+  N1 --> N4
+  N0 --> N5
+  N4 --> N5
+  N22 --> N6
+  N21 --> N6
+  N7 --> N6
+  N21 --> N7
+  N23 --> N7
+  N22 --> N8
+  N21 --> N8
+  N0 --> N8
+  N0 --> N9
+  N8 --> N9
+  N16 --> N10
+  N22 --> N10
+  N8 --> N10
+  N12 --> N10
+  N16 --> N11
+  N1 --> N11
+  N25 --> N11
+  N21 --> N12
+  N0 --> N12
+  N13 --> N12
+  N1 --> N13
+  N12 --> N13
+  N16 --> N14
+  N22 --> N14
+  N0 --> N14
+  N22 --> N15
+  N0 --> N15
+  N14 --> N15
+  N16 --> N17
+  N16 --> N18
+  N2 --> N18
+  N7 --> N19
+  N6 --> N19
+  N23 --> N19
+  N16 --> N20
+  N2 --> N20
+  N22 --> N21
+  N0 --> N21
+  N16 --> N22
+  N16 --> N23
+  N23 --> N24
+  N14 --> N24
+  N21 --> N25
+  N0 --> N25
+  N26 --> N25
+  N0 --> N26
+  N25 --> N26
 ```
 
 ## 4. Circular-dependency clusters (joint cutover groups)

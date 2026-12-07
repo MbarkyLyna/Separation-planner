@@ -35,7 +35,7 @@ FILES = {
 "nl": dict(applications="applicaties",interfaces="koppelingen",datastores="gegevensopslag",infrastructure="infrastructuur",contracts="contracten",tsa_services="tsa_diensten"),
 }
 ENUM_COLS = {"scope", "assignable", "change_of_control"}
-DEV = ["en", "de", "fr", "es"]; TUNE = ["it", "nl"]; FRESH = ["pt", "sv"]
+BUILTIN = ["en", "de", "fr", "es"]; LANG_B = ["it", "nl"]; LANG_C = ["pt", "sv"]   # BUILTIN languages are in the lexicon; B and C are not
 
 def make_variant(src, out, lang, layout="standard", seed=0):
     """returns truth = {'tables': {table: filename}, 'columns': {(filename, header): canonical}, 'enum': {col: {norm_label: class}}}"""

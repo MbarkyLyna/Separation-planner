@@ -1,4 +1,4 @@
-"""Evaluate a generated plan against a hand-built reference plan."""
+"""Evaluate a generated plan against a reference plan."""
 from __future__ import annotations
 import itertools, yaml, networkx as nx
 from scipy.stats import kendalltau, spearmanr
@@ -9,7 +9,7 @@ def _tau(a, b):
     return None if t != t else round(float(t), 4)
 
 def evaluate(res, reference_path):
-    ref = yaml.safe_load(open(reference_path, encoding="utf-8"))
+    with open(reference_path, encoding="utf-8") as fh: ref = yaml.safe_load(fh)
     G, S, seq = res["G"], res["S"], res["seq"]
     ex_wave = {a: int(w) for w, apps in ref["waves"].items() for a in apps}
     apps_in = sorted(n for n in S if G.nodes[n]["kind"] == "application")
@@ -30,7 +30,9 @@ def evaluate(res, reference_path):
     e = [eng_wave[a] for a in common]; x = [ex_wave[a] for a in common]
     out["kendall_tau_b_waves"] = _tau(e, x); out["spearman_waves"] = round(float(spearmanr(e, x).statistic), 4)
     # 3 pairwise ordering fidelity on dependency-implied pairs (transitive, app-level)
-    pairs = [(a, b) for a, b in itertools.permutations(common, 2) if comp[a] != comp[b] and nx.has_path(S, a, b)]
+    cs = set(common); pairs = []
+    for a in common:                                    # one BFS per node instead of one has_path per ordered pair
+        pairs += [(a, b) for b in nx.descendants(S, a) if b in cs and comp[a] != comp[b]]
     agree = sum(ex_wave[b] < ex_wave[a] for a, b in pairs)
     out["dependency_pairs"] = len(pairs); out["expert_respects_dependency_pairs"] = round(agree / len(pairs), 4) if pairs else None
     # 4 same-wave / earlier-or-later bias
@@ -56,7 +58,7 @@ def evaluate(res, reference_path):
     return out
 
 def to_markdown(m):
-    L = ["# Evaluation against hand-built reference plan", "",
+    L = ["# Evaluation against reference plan", "",
          f"- Applications compared: **{m['n_apps_compared']}** (missing in reference: {m['apps_missing_in_reference']})",
          f"- Engine constraint violations: **{m['engine_constraint_violations']}** · reference-plan violations: **{len(m['expert_constraint_violations'])}**"]
     for v in m["expert_constraint_violations"]: L.append(f"  - reference puts {v['asset']} (wave {v['expert_wave']}) not after its dependency {v['depends_on']} (wave {v['dependency_expert_wave']})")

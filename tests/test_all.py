@@ -1,4 +1,4 @@
-import json, pathlib, subprocess, sys, tempfile, unittest, datetime as dt
+import json, os, pathlib, subprocess, sys, tempfile, unittest, datetime as dt
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "benchmarks")]
 import networkx as nx
@@ -53,9 +53,11 @@ class Canonical(unittest.TestCase):
         c = cypher_export(self.p, self.res["G"]); self.assertEqual(c.count("DEPENDS_ON"), self.res["G"].number_of_edges()); self.assertEqual(q("O'Brien"), "'O\\'Brien'")
     def test_deliverables(self):
         with tempfile.TemporaryDirectory() as d:
-            _, res = run(DATA, d); names = {p.name for p in pathlib.Path(d).iterdir()}
+            _, res = run(DATA, d, start=dt.date(2027, 1, 11)); names = {p.name for p in pathlib.Path(d).iterdir()}
             self.assertTrue({"separation_plan.md", "cutover_runbook_draft.md", "tsa_exit_schedule.md", "risk_register.md", "risk_register.csv", "tsa_exit_schedule.csv"} <= names)
             self.assertIn("```mermaid", (pathlib.Path(d) / "separation_plan.md").read_text()); self.assertIn("Rollback for wave 9", (pathlib.Path(d) / "cutover_runbook_draft.md").read_text())
+
+HEURISTIC_ACK = ["LOW_CONFIDENCE_MAPPING", "TABLE_TYPED_BY_CONTENT", "INTERFACE_DIRECTION_BY_COLUMN_ORDER"]   # what a human/agent confirms after reading the mapping report
 
 class Ingestion(unittest.TestCase):
     @classmethod
@@ -74,16 +76,16 @@ class Ingestion(unittest.TestCase):
                 with self.assertRaises(PortfolioNotReady): analyse(p)
                 ov = {c: {l: t["enum"][c][l] for l in labs} for c, labs in p.report["unresolved"].items()}
                 p = load_portfolio(d, overrides=ov)
-            self.assertEqual(analyse(p)["seq"]["wave_of"], self.canon, lang)
+            if {"LOW_CONFIDENCE_MAPPING", "TABLE_TYPED_BY_CONTENT", "INTERFACE_DIRECTION_BY_COLUMN_ORDER"} & {w.split()[0].rstrip(":") for w in p.report["warnings"]}:
+                with self.assertRaises(PortfolioNotReady): analyse(p)       # heuristic mappings never plan silently
+            self.assertEqual(analyse(p, acknowledge=HEURISTIC_ACK)["seq"]["wave_of"], self.canon, lang)
     def test_adjacency_layout(self):
         d, t = self.variant("pt", "adjacency"); p = load_portfolio(d); ov = {c: {l: t["enum"][c][l] for l in labs} for c, labs in p.report["unresolved"].items()}
-        self.assertEqual(analyse(load_portfolio(d, overrides=ov))["seq"]["wave_of"], self.canon)
+        self.assertEqual(analyse(load_portfolio(d, overrides=ov), acknowledge=HEURISTIC_ACK)["seq"]["wave_of"], self.canon)
     def test_interface_direction_never_flipped(self):
         canon = {(r["provider"], r["consumer"]) for r in load_portfolio(DATA).tables["interfaces"]}
         for lang in ("nl", "sv", "it", "pt"):
             d, _ = self.variant(lang); got = {(r["provider"], r["consumer"]) for r in load_portfolio(d).tables["interfaces"]}; self.assertEqual(got, canon, lang)
-    def test_exact_matcher_is_brittle(self):   # documents why the lexicon/structural matcher exists
-        d, _ = self.variant("de"); p = load_portfolio(d, "M0_exact"); self.assertFalse(p.tables["applications"])
     def test_validation_flags_dangling(self):
         p = load_portfolio(DATA); p.tables["interfaces"].append({"interface_id": "X", "provider": "NOPE", "consumer": "A01"})
         self.assertFalse(validate(p)["ok"])
@@ -102,7 +104,7 @@ class RealData(unittest.TestCase):
 
 class MCP(unittest.TestCase):
     def test_session(self):
-        proc = subprocess.Popen([sys.executable, "-m", "separation_planner.mcp_server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=ROOT, env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"})
+        proc = subprocess.Popen([sys.executable, "-m", "separation_planner.mcp_server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=ROOT, env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin", "SEPARATION_PLANNER_ROOTS": str(ROOT) + os.pathsep + tempfile.gettempdir()})
         n = [0]
         def rpc(m, p=None):
             n[0] += 1; proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": n[0], "method": m, "params": p or {}}) + "\n"); proc.stdin.flush(); return json.loads(proc.stdout.readline())
@@ -117,7 +119,7 @@ class MCP(unittest.TestCase):
             self.assertEqual(len(tool("compute_waves")[1]["waves"]), 9); self.assertGreater(len(tool("compute_waves", max_assets_per_wave=4)[1]["waves"]), 9)
             self.assertIn("A26", {x["id"] for x in tool("get_dependency_map", asset="A19", direction="downstream", depth=1)[1]["depended_on_by"]})
             err, _ = tool("get_dependency_map", asset="ZZZ"); self.assertTrue(err)
-            self.assertIn("scope", tool("list_assets", kind="application", scope="retain")[1][0]); self.assertEqual(rpc("nope")["error"]["code"], -32601)
+            self.assertIn("scope", tool("list_assets", kind="application", scope="retain")[1]["items"][0]); self.assertEqual(rpc("nope")["error"]["code"], -32601)
             with tempfile.TemporaryDirectory() as d: self.assertIn("separation_plan.md", tool("generate_deliverables", out_dir=d)[1])
             self.assertEqual(tool("evaluate_against_reference", reference_path=str(REF))[1]["scc"]["f1"], 1.0)
             self.assertGreater(tool("export_cypher")[1]["statements"], 100)

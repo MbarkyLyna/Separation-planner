@@ -1,4 +1,6 @@
-# TSA Exit Schedule: Aurelia Group → Nova Components
+> ⚠ **DATA PROVENANCE: DEMO / FICTIONAL data.** Fictional 30-application portfolio used for demonstration and automated tests. It is not client data. Do not present as a client plan.
+
+# TSA Exit Schedule: Demonstration portfolio
 
 _Timeline start (Day 1): 2027-01-11 · wave length 6 weeks · hypercare 4 weeks_
 

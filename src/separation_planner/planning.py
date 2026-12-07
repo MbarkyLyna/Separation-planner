@@ -1,12 +1,17 @@
 """Boundary dependencies, TSA exit schedule, risk register: the analytic layer on top of the sequencing result."""
 from __future__ import annotations
+import calendar
 import datetime as dt
 from .engine import INSCOPE
 
 def add_months(d, m):
     y, mo = divmod(d.month - 1 + m, 12)
-    day = min(d.day, [31,29 if (d.year+y)%4==0 and ((d.year+y)%100!=0 or (d.year+y)%400==0) else 28,31,30,31,30,31,31,30,31,30,31][mo])
-    return dt.date(d.year + y, mo + 1, day)
+    return dt.date(d.year + y, mo + 1, min(d.day, calendar.monthrange(d.year + y, mo + 1)[1]))
+
+def default_start(as_of, lead_weeks=8):
+    """First Monday at least `lead_weeks` after `as_of`. Used only when the caller gives no Day-1 date, and recorded in the plan params."""
+    d = as_of + dt.timedelta(weeks=lead_weeks)
+    return d + dt.timedelta(days=(7 - d.weekday()) % 7)
 
 def boundary_dependencies(G, p):
     """Edges crossing the ParentCo/NewCo boundary. forward: in-scope asset depends on a retained asset (needs TSA).
@@ -27,7 +32,7 @@ def boundary_dependencies(G, p):
 def wave_dates(n_waves, start, wave_weeks):
     return {w: start + dt.timedelta(weeks=w * wave_weeks) for w in range(1, n_waves + 1)}   # cutover = end of wave
 
-def tsa_schedule(p, wave_of, n_waves, start=dt.date(2027, 1, 11), wave_weeks=6, hypercare_weeks=4, overhang_months=3):
+def tsa_schedule(p, wave_of, n_waves, start, wave_weeks=6, hypercare_weeks=4, overhang_months=3):
     dates = wave_dates(n_waves, start, wave_weeks); rows = []
     for t in p.tables["tsa_services"]:
         sup = [x for x in (t.get("supports") or []) if x in wave_of]
@@ -49,8 +54,8 @@ def tsa_schedule(p, wave_of, n_waves, start=dt.date(2027, 1, 11), wave_weeks=6, 
 
 def rating(score): return "Critical" if score >= 20 else "High" if score >= 12 else "Medium" if score >= 6 else "Low"
 
-def risk_register(G, S, p, seq, tsa, boundary):
-    R = []; T = p.tables
+def risk_register(G, S, p, seq, tsa, boundary, as_of=None):
+    R = []; T = p.tables; as_of = as_of or dt.date.today()
     crit = lambda n: G.nodes[n].get("criticality") or 3
     def add(cat, subj, desc, L, I, mit, owner="TBD"):
         R.append({"category": cat, "subjects": sorted(subj), "description": desc, "likelihood": L, "impact": I,
@@ -66,6 +71,13 @@ def risk_register(G, S, p, seq, tsa, boundary):
         if L <= 1: continue
         add("Contract consent", cov, f"{k['contract_id']} {k.get('vendor')}: assignability={k.get('assignable')}, change-of-control={k.get('change_of_control')}; vendor consent or re-papering needed ({k.get('notice_months')} mo notice).",
             L, max(crit(x) for x in cov), "Open vendor negotiation immediately; secure consent/new NewCo contract before the wave's cutover; hold a TSA as fallback.")
+    for k in T["contracts"]:                       # vendor notice must be servable BEFORE the earliest cutover that needs the contract
+        cov = [x for x in k.get("covers") or [] if x in S]; nm_ = k.get("notice_months")
+        if not cov or not nm_ or (k.get("assignable") == "yes" and k.get("change_of_control") != "yes"): continue
+        first = min(tsa["wave_dates"][seq["wave_of"][x]] for x in cov); latest_notice = add_months(first, -nm_)
+        if latest_notice < as_of:
+            add("Contract notice window", cov, f"{k['contract_id']} {k.get('vendor')}: {nm_} months' notice is needed before the earliest cutover ({first}); the latest notice date {latest_notice} is already past (as of {as_of}).",
+                4, max(crit(x) for x in cov), "Serve notice / start re-papering now, or defer the covered waves, or secure a TSA/extension that bridges the notice period.")
     for r in tsa["rows"]:
         if r["status"] == "GAP_EXTENSION_NEEDED":
             add("TSA gap", r["supports"], f"{r['tsa_id']} {r['name']}: planned exit {r['exit_date']} is {r['months_delta']} months after TSA term end {r['term_end']}.",

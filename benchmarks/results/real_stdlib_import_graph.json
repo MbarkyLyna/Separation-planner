@@ -34,5 +34,5 @@
  "waves": 8,
  "constraint_violations": 0,
  "independent_oracle_layers_agree": true,
- "sequencing_seconds": 0.0043
+ "sequencing_seconds": 0.0068
 }

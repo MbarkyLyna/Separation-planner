@@ -4,7 +4,7 @@
   "nodes": 130,
   "edges": 173,
   "algorithm": "networkx.strongly_connected_components",
-  "median_ms": 0.11,
+  "median_ms": 0.1,
   "n_sccs": 130,
   "partitions_identical_across_algorithms": true
  },
@@ -13,7 +13,7 @@
   "nodes": 130,
   "edges": 173,
   "algorithm": "networkx.kosaraju",
-  "median_ms": 0.16,
+  "median_ms": 0.17,
   "n_sccs": 130,
   "partitions_identical_across_algorithms": true
  },
@@ -22,7 +22,7 @@
   "nodes": 130,
   "edges": 173,
   "algorithm": "own iterative Tarjan",
-  "median_ms": 0.15,
+  "median_ms": 0.17,
   "n_sccs": 130,
   "partitions_identical_across_algorithms": true
  },
@@ -31,7 +31,7 @@
   "nodes": 513,
   "edges": 2061,
   "algorithm": "networkx.strongly_connected_components",
-  "median_ms": 0.52,
+  "median_ms": 0.58,
   "n_sccs": 289,
   "partitions_identical_across_algorithms": true
  },
@@ -40,25 +40,25 @@
   "nodes": 513,
   "edges": 2061,
   "algorithm": "networkx.kosaraju",
-  "median_ms": 0.68,
-  "n_sccs": 289,
-  "partitions_identical_across_algorithms": true
- },
- {
-  "graph": "REAL stdlib imports",
-  "nodes": 513,
-  "edges": 2061,
-  "algorithm": "own iterative Tarjan",
   "median_ms": 0.79,
   "n_sccs": 289,
   "partitions_identical_across_algorithms": true
  },
  {
+  "graph": "REAL stdlib imports",
+  "nodes": 513,
+  "edges": 2061,
+  "algorithm": "own iterative Tarjan",
+  "median_ms": 1.02,
+  "n_sccs": 289,
+  "partitions_identical_across_algorithms": true
+ },
+ {
   "graph": "SYNTHETIC 10k",
   "nodes": 10000,
   "edges": 30164,
   "algorithm": "networkx.strongly_connected_components",
-  "median_ms": 11.03,
+  "median_ms": 12.93,
   "n_sccs": 7914,
   "partitions_identical_across_algorithms": true
  },
@@ -67,7 +67,7 @@
   "nodes": 10000,
   "edges": 30164,
   "algorithm": "networkx.kosaraju",
-  "median_ms": 21.28,
+  "median_ms": 30.56,
   "n_sccs": 7914,
   "partitions_identical_across_algorithms": true
  },
@@ -76,7 +76,7 @@
   "nodes": 10000,
   "edges": 30164,
   "algorithm": "own iterative Tarjan",
-  "median_ms": 14.36,
+  "median_ms": 27.78,
   "n_sccs": 7914,
   "partitions_identical_across_algorithms": true
  },
@@ -85,7 +85,7 @@
   "nodes": 100000,
   "edges": 301954,
   "algorithm": "networkx.strongly_connected_components",
-  "median_ms": 338.34,
+  "median_ms": 435.61,
   "n_sccs": 78820,
   "partitions_identical_across_algorithms": true
  },
@@ -94,7 +94,7 @@
   "nodes": 100000,
   "edges": 301954,
   "algorithm": "networkx.kosaraju",
-  "median_ms": 547.64,
+  "median_ms": 542.08,
   "n_sccs": 78820,
   "partitions_identical_across_algorithms": true
  },
@@ -103,7 +103,7 @@
   "nodes": 100000,
   "edges": 301954,
   "algorithm": "own iterative Tarjan",
-  "median_ms": 635.93,
+  "median_ms": 503.58,
   "n_sccs": 78820,
   "partitions_identical_across_algorithms": true
  }

@@ -1,4 +1,4 @@
-# Evaluation against hand-built reference plan
+# Evaluation against reference plan
 
 - Applications compared: **27** (missing in reference: [])
 - Engine constraint violations: **0** · reference-plan violations: **1**
@@ -9,5 +9,5 @@
 - SCC recovery P/R/F1: 1.0/1.0/1.0
 - TSA exit-order Kendall τ-b: **0.939**
 - Top-risk-asset recall@5 / @10: 0.4 / 0.8
-- Engine top-10 risk assets: ['A01', 'A25', 'A03', 'A19', 'A26', 'A13', 'A20', 'A04', 'A29', 'A30']
+- Engine top-10 risk assets: ['A01', 'A25', 'A19', 'A03', 'A13', 'A20', 'A26', 'A04', 'A29', 'A30']
 - Reference top-10: ['A01', 'A25', 'A19', 'A26', 'A07', 'A04', 'A08', 'A20', 'A29', 'A13']

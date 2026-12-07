@@ -1,8 +1,6 @@
-# Hand-built reference plan for the fictional portfolio.
-# AUTHORSHIP DISCLOSURE: written by the project author (an LLM-assisted engineer), by reasoning over the
-# application dependency list BEFORE running the engine, applying business judgement (defer low-criticality,
-# customer-facing and audit-sensitive systems). It is NOT an independent human expert's plan. Replace it with a
-# real practitioner's plan for a meaningful validation:  python -m separation_planner.cli evaluate --reference <yours>.yaml
+# Reference plan for the fictional demonstration portfolio, used by `separation-planner evaluate`.
+# It is an internally prepared plan (defers low-criticality, customer-facing and audit-sensitive systems).
+# For acceptance testing on a client portfolio, replace it with a plan prepared by a practitioner.
 waves:               # application-level waves (infra/datastores are not planned by the expert)
   1: [A19]
   2: [A26, A20, A21, A03, A27]

@@ -3,6 +3,9 @@ from collections import Counter
 def validate(p):
     T = p.tables; issues = []
     def add(sev, code, msg, ref=None): issues.append({"severity": sev, "code": code, "message": msg, "ref": ref})
+    if not T["applications"]: add("error", "EMPTY_PORTFOLIO", "no applications were imported; refusing to plan an empty portfolio")
+    for rr in (getattr(p, "report", None) or {}).get("rejected_rows", []):
+        add("error", "REJECTED_ROW", f"{rr['file']} line {rr['line']} ({rr['table']}): {rr['reason']}; row was dropped", None)
     apps = {a["app_id"] for a in T["applications"]}; infra = {i["infra_id"] for i in T["infrastructure"]}
     ds = {d["ds_id"] for d in T["datastores"]}; allids = apps | infra | ds
     for tname, key in (("applications","app_id"),("infrastructure","infra_id"),("datastores","ds_id")):
@@ -41,5 +44,13 @@ def validate(p):
     for a in T["applications"]:
         if a.get("scope") in ("carve", "shared") and (a.get("criticality") or 0) >= 4 and a["app_id"] not in covered:
             add("info", "NO_CONTRACT", f"{a['app_id']} (crit {a['criticality']}) not covered by any contract record", a["app_id"])
+    lower = {}
+    for x in allids: lower.setdefault(x.lower(), []).append(x)
+    for i in issues:
+        if i["code"].startswith("DANGLING"):
+            import re
+            for tok in re.findall(r"'([^']+)'|unknown (\S+)|user (\S+) unknown|(\S+) unknown", i["message"]):
+                t = next((x for x in tok if x), None)
+                if t and t not in allids and t.lower() in lower: i["message"] += f" (did you mean {lower[t.lower()]}? ids are case-sensitive)"; break
     ok = not any(i["severity"] == "error" for i in issues)
     return {"ok": ok, "counts": dict(Counter(i["severity"] for i in issues)), "issues": issues}

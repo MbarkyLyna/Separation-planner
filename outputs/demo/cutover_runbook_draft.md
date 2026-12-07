@@ -1,4 +1,6 @@
-# Cutover Runbook (DRAFT): Aurelia Group → Nova Components
+> ⚠ **DATA PROVENANCE: DEMO / FICTIONAL data.** Fictional 30-application portfolio used for demonstration and automated tests. It is not client data. Do not present as a client plan.
+
+# Cutover Runbook (DRAFT): Demonstration portfolio
 
 > DRAFT generated from the dependency model. Every step requires validation by the asset owner. Timings are placeholders.
 

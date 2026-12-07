@@ -14,10 +14,11 @@ def build_graph(p) -> nx.DiGraph:
                    criticality=a.get("criticality") or 3, eol_year=a.get("eol_year"), domain=a.get("domain"))
     for i in T["infrastructure"]:
         G.add_node(i["infra_id"], kind="infrastructure", name=i.get("name"), scope=i.get("scope"), criticality=4, type=i.get("type"))
-    owner_scope = {a["app_id"]: a.get("scope") for a in T["applications"]}
+    owner = {a["app_id"]: a for a in T["applications"]}
     for d in T["datastores"]:
-        G.add_node(d["ds_id"], kind="datastore", name=d.get("name"), scope=owner_scope.get(d.get("owner")) or "shared",
-                   criticality=owner_scope and next((a.get("criticality") or 3 for a in T["applications"] if a["app_id"] == d.get("owner")), 3),
+        oa = owner.get(d.get("owner")) or {}
+        G.add_node(d["ds_id"], kind="datastore", name=d.get("name"), scope=oa.get("scope") or "shared",
+                   criticality=oa.get("criticality") or 3,
                    classification=d.get("classification"), owner=d.get("owner"))
     def edge(u, v, et):
         if u in G and v in G and u != v:
@@ -77,16 +78,19 @@ def check_constraints(G, wave_of, comp_of=None, max_per_wave=None):
     comp_of = comp_of or {n: i for i, c in enumerate(nx.strongly_connected_components(G)) for n in c}
     v = []
     for u, w, _ in G.edges(data=True):
+        if u not in wave_of or w not in wave_of: continue       # reported below as UNSCHEDULED
         if comp_of[u] == comp_of[w]:
             if wave_of[u] != wave_of[w]: v.append({"type": "SCC_SPLIT", "from": u, "to": w})
         elif not wave_of[w] < wave_of[u]:
             v.append({"type": "ORDER", "asset": u, "depends_on": w, "wave": wave_of[u], "dependency_wave": wave_of[w]})
     if max_per_wave:
-        cnt = {}
-        for n, w in wave_of.items(): cnt[w] = cnt.get(w, 0) + 1
-        for w, c in cnt.items():
-            multi = any(len(x) > max_per_wave for x in nx.strongly_connected_components(G))
-            if c > max_per_wave and not multi: v.append({"type": "CAPACITY", "wave": w, "size": c})
+        members, comps = {}, {}
+        for n, w in wave_of.items(): members[w] = members.get(w, 0) + 1; comps.setdefault(w, set()).add(comp_of[n])
+        for w, c in sorted(members.items()):
+            # a wave may exceed the cap only when it is one indivisible SCC; anything else is a real capacity breach
+            if c > max_per_wave and len(comps[w]) > 1: v.append({"type": "CAPACITY", "wave": w, "size": c, "cap": max_per_wave})
+    missing = [n for n in G if n not in wave_of]
+    for n in missing: v.append({"type": "UNSCHEDULED", "asset": n})
     return v
 
 def dependency_map(G, asset, direction="both", depth=None):

@@ -1,6 +1,6 @@
 ---
 name: risk-register
-description: Generate and review the separation risk register (circular dependencies, vendor consent, TSA gaps, single points of failure, shared regulated data, end-of-life) with likelihood x impact scoring. Use when the user asks for risks, a risk register, or "what could go wrong". Requires the separation-planner MCP server.
+description: Generate and review the separation risk register (circular dependencies, vendor consent, vendor notice windows already too late for the planned cutover, TSA gaps, single points of failure, shared regulated data, end-of-life) with likelihood x impact scoring. Use when the user asks for risks, a risk register, or "what could go wrong". Requires the separation-planner MCP server.
 ---
 
 # Risk register

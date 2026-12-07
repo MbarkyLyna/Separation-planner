@@ -1,2 +1,2 @@
 matplotlib>=3.8   # wave figure
-neo4j>=5.20       # push to a live Neo4j (untested live here)
+neo4j>=5.20,<6   # push to a live Neo4j (see README: not verified against a live server)

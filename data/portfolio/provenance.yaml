@@ -1,0 +1,4 @@
+# Provenance of this folder. The deliverables stamp it on every document.
+source: demo            # real | demo | synthetic
+description: Fictional 30-application portfolio used for demonstration and automated tests. It is not client data.
+title: Demonstration portfolio

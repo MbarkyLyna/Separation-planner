@@ -1,5 +1,5 @@
-"""Canonical schema + multilingual lexicon (EN/DE/FR/ES). Italian/Dutch are deliberately NOT here:
-they are the held-out languages used to measure out-of-distribution robustness."""
+"""Canonical schema and multilingual header/enum lexicon (EN/DE/FR/ES). Other languages are handled by cognate and
+content-based matching; enum labels that cannot be resolved are surfaced for confirmation."""
 TABLES = {
  "applications":   ["app_id","name","domain","scope","criticality","hosting","eol_year","depends_on"],
  "interfaces":     ["interface_id","provider","consumer","protocol"],

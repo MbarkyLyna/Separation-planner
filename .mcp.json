@@ -1,9 +1,8 @@
 {
   "mcpServers": {
     "separation-planner": {
-      "command": "python3",
-      "args": ["-m", "separation_planner.mcp_server"],
-      "env": { "PYTHONPATH": "src" }
+      "command": "separation-planner-mcp",
+      "env": { "SEPARATION_PLANNER_ROOTS": "/absolute/path/to/portfolio-data:/absolute/path/to/output", "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}" }
     }
   }
 }

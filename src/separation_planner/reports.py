@@ -1,13 +1,14 @@
 """Render the four deliverables from the analysis result using the templates that ship inside the Agent Skills."""
 from __future__ import annotations
-import csv, os, pathlib
+import csv, json, pathlib, re
 from string import Template
 from . import __version__
-ROOT = pathlib.Path(os.environ.get("SEPARATION_PLANNER_ROOT", pathlib.Path(__file__).resolve().parents[2]))
+TEMPLATES = pathlib.Path(__file__).resolve().parent / "templates"      # shipped inside the wheel (package-data)
 TPL = {"plan": ("separation-plan", "separation_plan.md"), "runbook": ("cutover-runbook", "cutover_runbook.md"),
        "tsa": ("tsa-exit-schedule", "tsa_exit_schedule.md"), "risk": ("risk-register", "risk_register.md")}
-def tpl(k): s, f = TPL[k]; return Template((ROOT / "skills" / s / "templates" / f).read_text(encoding="utf-8"))
-def md_table(head, rows): return "\n".join(["| " + " | ".join(head) + " |", "|" + "|".join("---" for _ in head) + "|"] + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows])
+def tpl(k): return Template((TEMPLATES / TPL[k][1]).read_text(encoding="utf-8"))
+def esc(c): return str(c).replace("\\", "\\\\").replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+def md_table(head, rows): return "\n".join(["| " + " | ".join(esc(h) for h in head) + " |", "|" + "|".join("---" for _ in head) + "|"] + ["| " + " | ".join(esc(c) for c in r) + " |" for r in rows])
 def nm(G, n): return f"{n} {G.nodes[n].get('name') or ''}".strip()
 
 def render_plan(res, title):
@@ -20,14 +21,15 @@ def render_plan(res, title):
                      ", ".join(f"**{a}**" if G.nodes[a]["criticality"] >= 5 else a for a in apps) or "–", ", ".join(other) or "–",
                      "; ".join("+".join(c) for c in w["clusters"]) or "–"])
     waves_table = md_table(["Wave", "Cutover date", "Infra/Data/Apps", "Applications (bold = crit 5)", "Infra & datastores", "Joint-cutover clusters"], rows)
-    lines = ["graph LR"]
+    lines = ["graph LR"]; mid = {n: f"N{i}" for i, n in enumerate(sorted(S.nodes))}     # Mermaid-safe ids, labels escaped
+    ml = lambda x: re.sub(r'["<>\[\]{}|]', "'", str(x or ""))
     appw = {}
     for w in seq["waves"]:
         apps = [m for m in w["members"] if G.nodes[m]["kind"] == "application"]
         if apps:
-            lines.append(f"  subgraph W{w['wave']}[\"Wave {w['wave']}\"]"); lines += [f"    {a}[\"{a} {(G.nodes[a]['name'] or '')[:22]}\"]" for a in apps]; lines.append("  end")
+            lines.append(f"  subgraph W{w['wave']}[\"Wave {w['wave']}\"]"); lines += [f"    {mid[a]}[\"{ml(a)} {ml((G.nodes[a]['name'] or '')[:22])}\"]" for a in apps]; lines.append("  end")
     for u, v in S.edges():
-        if G.nodes[u]["kind"] == G.nodes[v]["kind"] == "application": lines.append(f"  {v} --> {u}")
+        if G.nodes[u]["kind"] == G.nodes[v]["kind"] == "application": lines.append(f"  {mid[v]} --> {mid[u]}")
     sccs = "\n".join(f"- **{'+'.join(c)}** (wave {seq['wave_of'][c[0]]}): " + "; ".join(nm(G, x) for x in c) for c in seq["sccs"]) or "None."
     viol = res["violations"]
     cons = (f"✅ **0 violations** across {S.number_of_edges()} in-scope dependency edges: every dependency lands in a strictly earlier wave, SCC members share a wave." if not viol
@@ -67,7 +69,6 @@ def render_runbook(res, title):
                 out.append(f"### {nm(G, m)}  _({kind}, scope {nd.get('scope')}, crit {crit})_")
                 for i, s in enumerate(STEPS[kind], 1): out.append(f"{i}. {s}")
                 if kind == "application":
-                    ifs = [f"{u}←{v}" for u, v in res["G"].edges(m) if res["G"].nodes[v]["kind"] == "application"]
                     ext = [f"{m}→{v} (retained: needs TSA/bridge)" for v in res["G"].successors(m) if res["G"].nodes[v].get("scope") == "retain"]
                     out.append(f"   - Interfaces to repoint (consumes from): {', '.join(sorted(v for _, v in res['G'].edges(m) if res['G'].nodes[v]['kind']=='application')) or 'none'}")
                     out.append(f"   - Consumers to notify: {', '.join(sorted(res['G'].predecessors(m))) or 'none'}")
@@ -95,18 +96,35 @@ def render_risk(res, title):
                      [[r["id"], r["rating"], r["score"], f"{r['likelihood']}×{r['impact']}", r["category"], ",".join(r["subjects"]), r["description"], r["mitigation"], r["owner"]] for r in R])
     return tpl("risk").safe_substitute(title=title, heatmap=hm, assets=assets, table=table)
 
-def write_all(res, out_dir, title="Aurelia Group → Nova Components"):
+def banner(res):
+    pv = res.get("provenance") or {"source": "unspecified"}; src = pv.get("source")
+    if src == "real": return ""
+    why = {"demo": "DEMO / FICTIONAL data", "synthetic": "SYNTHETIC data", "unspecified": "UNSPECIFIED data source (no provenance.yaml)"}.get(src, str(src))
+    return f"> ⚠ **DATA PROVENANCE: {why}.** {pv.get('description') or pv.get('note') or ''} Do not present as a client plan.\n\n"
+
+def csv_safe(v):
+    """Neutralise spreadsheet formula injection: text starting with = + - @ would execute when opened in Excel."""
+    return "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@") else v
+
+def _csv(path, header, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f); w.writerow(header)
+        for r in rows: w.writerow([csv_safe(c) for c in r])
+
+def write_all(res, out_dir, title=None):
     out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True); files = {}
+    title = title or (res.get("provenance") or {}).get("title") or "IT Separation Plan"
     for name, fn in (("separation_plan.md", render_plan), ("cutover_runbook_draft.md", render_runbook), ("tsa_exit_schedule.md", render_tsa), ("risk_register.md", render_risk)):
-        (out / name).write_text(fn(res, title), encoding="utf-8"); files[name] = str(out / name)
-    with open(out / "tsa_exit_schedule.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f); w.writerow(["tsa_id", "name", "supports", "last_wave", "exit_date", "term_end", "status", "months_delta", "cost_impact_keur"])
-        for r in res["tsa"]["rows"]: w.writerow([r["tsa_id"], r["name"], ";".join(r["supports"] or []), r["last_wave"], r["exit_date"], r["term_end"], r["status"], r["months_delta"], r["cost_impact_keur"]])
-    with open(out / "risk_register.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f); w.writerow(["id", "rating", "score", "likelihood", "impact", "category", "subjects", "description", "mitigation", "owner"])
-        for r in res["risks"]: w.writerow([r["id"], r["rating"], r["score"], r["likelihood"], r["impact"], r["category"], ";".join(r["subjects"]), r["description"], r["mitigation"], r["owner"]])
-    with open(out / "waves.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f); w.writerow(["asset", "kind", "scope", "wave", "cluster"]); 
-        cl = {n: "+".join(c) for c in res["seq"]["sccs"] for n in c}
-        for n, wv in sorted(res["seq"]["wave_of"].items(), key=lambda x: (x[1], x[0])): w.writerow([n, res["G"].nodes[n]["kind"], res["G"].nodes[n]["scope"], wv, cl.get(n, "")])
+        (out / name).write_text(banner(res) + fn(res, title), encoding="utf-8"); files[name] = str(out / name)
+    _csv(out / "tsa_exit_schedule.csv", ["tsa_id", "name", "supports", "last_wave", "exit_date", "term_end", "status", "months_delta", "cost_impact_keur"],
+         [[r["tsa_id"], r["name"], ";".join(r["supports"] or []), r["last_wave"], r["exit_date"], r["term_end"], r["status"], r["months_delta"], r["cost_impact_keur"]] for r in res["tsa"]["rows"]])
+    _csv(out / "risk_register.csv", ["id", "rating", "score", "likelihood", "impact", "category", "subjects", "description", "mitigation", "owner"],
+         [[r["id"], r["rating"], r["score"], r["likelihood"], r["impact"], r["category"], ";".join(r["subjects"]), r["description"], r["mitigation"], r["owner"]] for r in res["risks"]])
+    cl = {n: "+".join(c) for c in res["seq"]["sccs"] for n in c}
+    _csv(out / "waves.csv", ["asset", "kind", "scope", "wave", "cluster"],
+         [[n, res["G"].nodes[n]["kind"], res["G"].nodes[n]["scope"], wv, cl.get(n, "")] for n, wv in sorted(res["seq"]["wave_of"].items(), key=lambda x: (x[1], x[0]))])
+    (out / "run_manifest.json").write_text(json.dumps({"generated": res["generated"], "version": __version__, "provenance": res.get("provenance"), "params": res["params"],
+        "acknowledged_warnings": res.get("acknowledged_warnings"), "ingest_warnings": (res.get("ingest_report") or {}).get("warnings", []), "llm_resolutions": (res.get("ingest_report") or {}).get("llm_resolutions"),
+        "violations": len(res["violations"]), "validation_counts": res["validation"]["counts"]}, indent=2, ensure_ascii=False), encoding="utf-8")
+    files["run_manifest.json"] = str(out / "run_manifest.json")
     return files

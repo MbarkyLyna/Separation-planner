@@ -15,7 +15,7 @@
  ],
  "constraint_violations": 0,
  "independent_oracle_layers_agree": true,
- "sequencing_seconds": 0.0015,
+ "sequencing_seconds": 0.0027,
  "most_depended_on": [
   [
    "numpy",
